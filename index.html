@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Протокол: Хранитель — v.20.25</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto+Mono:wght@300;400;700&display=swap');
+
+    :root {
+        --bg-dark: #0b0f19;
+        --neon-blue: #00f3ff;
+        --neon-purple: #bc13fe;
+        --text-white: #e0e6ed;
+        --grid-line: rgba(0, 243, 255, 0.1);
+    }
+
+    body {
+        background-color: #000;
+        color: var(--text-white);
+        font-family: 'Roboto Mono', monospace;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 40px;
+    }
+
+    h1, h2, h3 {
+        font-family: 'Orbitron', sans-serif;
+        text-transform: uppercase;
+        margin: 0;
+    }
+
+    /* ОРИГИНАЛЬНЫЙ СТИЛЬ ПАНЕЛЕЙ — как в буклете */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+        max-width: 1200px;
+        aspect-ratio: 297/210;
+        background: var(--bg-dark);
+        border: 1px solid #333;
+        box-shadow: 0 0 50px rgba(0, 243, 255, 0.1);
+    }
+
+    .panel {
+        padding: 25px;
+        border-right: 1px dashed #333;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .panel:last-child {
+        border-right: none;
+    }
+
+    .panel::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-image: 
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 20px 20px;
+        z-index: 0;
+        opacity: 0.3;
+    }
+
+    .content {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .neon-text {
+        color: var(--neon-blue);
+        text-shadow: 0 0 5px var(--neon-blue);
+    }
+    
+    .purple-text {
+        color: var(--neon-purple);
+        text-shadow: 0 0 5px var(--neon-purple);
+    }
+
+    .glitch-header {
+        font-size: 2.5rem;
+        line-height: 1;
+        margin-bottom: 10px;
+        position: relative;
+    }
+
+    .sub-header {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        border-left: 3px solid var(--neon-purple);
+        padding-left: 10px;
+    }
+
+    .heart-icon {
+        font-size: 4rem;
+        color: var(--neon-purple);
+        text-align: center;
+        margin: 40px 0;
+        animation: pulse 2s infinite;
+    }
+
+    .skill-tree {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 20px;
+    }
+    .skill-node {
+        border: 1px solid var(--neon-blue);
+        padding: 8px;
+        font-size: 0.8rem;
+        background: rgba(0, 243, 255, 0.05);
+    }
+    .connector {
+        height: 15px;
+        border-left: 1px solid var(--neon-blue);
+        margin-left: 20px;
+    }
+
+    .metro-map {
+        margin-top: 20px;
+        position: relative;
+    }
+    .station {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    .dot {
+        width: 12px;
+        height: 12px;
+        background: var(--bg-dark);
+        border: 2px solid;
+        border-radius: 50%;
+        margin-right: 10px;
+        z-index: 2;
+    }
+    .line-green { border-color: #00ff88; box-shadow: 0 0 5px #00ff88; }
+    .line-red { border-color: #ff4d4d; box-shadow: 0 0 5px #ff4d4d; }
+    
+    .map-line {
+        position: absolute;
+        left: 5px;
+        top: 10px;
+        bottom: 30px;
+        width: 2px;
+        background: #555;
+        z-index: 1;
+    }
+
+    .stat-box {
+        background: rgba(188, 19, 254, 0.1);
+        border-left: 4px solid var(--neon-purple);
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+
+  .qr-placeholder {
+        width: 100px;
+        height: 100px;
+        border: 2px solid var(--text-white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 20px auto;
+        background: repeating-linear-gradient(
+            45deg,
+            #000,
+            #000 10px,
+            #333 10px,
+            #333 20px
+        );
+    }
+
+    .btn-scan {
+        background: var(--neon-blue);
+        color: #000;
+        padding: 10px;
+        text-align: center;
+        font-weight: bold;
+        margin-top: 10px;
+        text-transform: uppercase;
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    .btn-scan:hover {
+        background: #00d0e0;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(1); text-shadow: 0 0 10px var(--neon-purple); }
+        50% { transform: scale(1.1); text-shadow: 0 0 20px var(--neon-purple), 0 0 40px var(--neon-purple); }
+        100% { transform: scale(1); text-shadow: 0 0 10px var(--neon-purple); }
+    }
+
+    @media (max-width: 768px) {
+        .grid {
+            grid-template-columns: 1fr;
+            aspect-ratio: auto;
+            height: auto;
+        }
+        .panel {
+            min-height: 300px;
+            border-right: none;
+            border-bottom: 1px dashed #333;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- ЕДИНСТВЕННЫЙ БЛОК — СЕТКА ИЗ 6 ПАНЕЛЕЙ В НУЖНОМ ПОРЯДКЕ -->
+<div class="grid">
+
+  <!-- 1. Протокол: Хранитель -->
+  <div class="panel" style="background: radial-gradient(circle at center, #1a233a 0%, #0b0f19 100%);">
+    <div class="content" style="align-items: center; text-align: center;">
+      <div style="width: 100%; display: flex; justify-content: space-between; font-size: 0.6rem; color: var(--neon-blue);">
+        <span>MINSK.ZONE</span>
+        <span>V.20.25</span>
+      </div>
+      
+      <div class="heart-icon">
+        ♥
+        <div style="font-size: 1rem; margin-top: -10px; font-family: 'Roboto Mono';">HAND.EXE</div>
+      </div>
+
+      <h1 class="glitch-header neon-text">ПРОТОКОЛ:<br>ХРАНИТЕЛЬ</h1>
+      <div class="sub-header">
+        НАБОР НА МИССИЮ<br>
+        КЛАСС: МЕДБРАТ / МЕДСЕСТРА
+      </div>
+      
+      <div style="margin-top: auto; font-size: 0.7rem; letter-spacing: 1px;">
+        // АКТИВИРУЙ СВОЮ СУПЕРСИЛУ
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Системные требования -->
+  <div class="panel">
+    <div class="content">
+      <h2 class="purple-text">СИСТЕМНЫЕ<br>ТРЕБОВАНИЯ</h2>
+      <div style="margin-top: 20px; font-size: 0.9rem;">
+        <p>> <span class="neon-text">CPU:</span> Быстрая реакция в критических ситуациях.</p>
+        <p>> <span class="neon-text">RAM:</span> Мультизадачность. Умение держать 5 процессов в голове.</p>
+        <p>> <span class="neon-text">GPU:</span> Внимание к деталям. Ты видишь то, что скрыто.</p>
+      </div>
+      <div style="margin-top: auto; border: 1px solid var(--neon-purple); padding: 10px; text-align: center;">
+        СТАТУС: <span class="neon-text">ПОДХОДИТ</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Дерево навыков -->
+  <div class="panel">
+    <div class="content">
+      <h3 class="neon-text">ДЕРЕВО НАВЫКОВ</h3>
+      <p style="font-size: 0.7rem; color: #aaa;">ЭТО НЕ РАБОТА. ЭТО ПРОКАЧКА.</p>
+      
+      <div class="skill-tree">
+        <div class="skill-node" style="border-color: white;">BASE: ЭМПАТИЯ + СТРЕССОУСТОЙЧИВОСТЬ</div>
+        <div class="connector"></div>
+        
+        <div style="display: flex; gap: 10px;">
+          <div style="flex:1;">
+            <div class="skill-node" style="color: #ff4d4d; border-color: #ff4d4d;">ПУТЬ А: КЛИНИКА</div>
+            <div style="font-size: 0.6rem; margin-top: 5px;">> Аппаратура<br>> Эксперт<br>> Старшая сестра</div>
+          </div>
+          <div style="flex:1;">
+            <div class="skill-node" style="color: var(--neon-blue);">ПУТЬ Б: TECH</div>
+            <div style="font-size: 0.6rem; margin-top: 5px;">> Big Data<br>> Цифра<br>> Med-IT Spec</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Арсенал и бонусы -->
+  <div class="panel">
+    <div class="content">
+      <h3 class="neon-text">АРСЕНАЛ И БОНУСЫ</h3>
+      <div style="margin-top: 20px;">
+        <div class="stat-box">
+          <strong>ГИБКИЙ ГРАФИК</strong>
+          <div style="font-size: 0.7rem;">Контроль таймлайна. Твой выбор смен.</div>
+        </div>
+        <div class="stat-box" style="border-color: var(--neon-blue); background: rgba(0, 243, 255, 0.1);">
+          <strong>GLOBAL ACCESS</strong>
+          <div style="font-size: 0.7rem;">Диплом котируется везде. Язык + Скилл = Билет в мир.</div>
+        </div>
+        <div class="stat-box" style="border-color: white; background: rgba(255,255,255,0.1);">
+          <strong>CO-OP MODE</strong>
+          <div style="font-size: 0.7rem;">Ты не один. Работа в команде уровня "Бог".</div>
+        </div>
+      </div>
+      <div style="margin-top: auto; font-size: 0.8rem; text-align: center; border-top: 1px solid #333; padding-top: 10px;">
+        УРОВЕНЬ ОТВЕТСТВЕННОСТИ: <span style="color: #ff4d4d;">MAX</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Точки входа -->
+  <div class="panel">
+    <div class="content">
+      <h3 class="purple-text">ТОЧКИ ВХОДА</h3>
+      <p style="font-size: 0.7rem;">КАРТА ЛОКАЦИЙ [MINSK_REGION]</p>
+      
+      <div class="metro-map">
+        <div class="map-line"></div>
+        
+        <div class="station">
+          <div class="dot line-green"></div>
+          <div>
+            <div style="font-weight: bold;">СТАНЦИЯ: БГМК</div>
+            <div style="font-size: 0.6rem; color: #aaa;">Практика + карьера. Сразу в профессию.</div>
+          </div>
+        </div>
+
+        <div class="station">
+          <div class="dot line-red"></div>
+          <div>
+            <div style="font-weight: bold;">СТАНЦИЯ: МГМК</div>
+            <div style="font-size: 0.6rem; color: #aaa;">Тренажеры реализма. 99% практики.</div>
+          </div>
+        </div>
+
+        <div style="margin-left: 20px; border-left: 2px dashed var(--neon-purple); padding-left: 10px; margin-top: 10px;">
+          <div style="font-size: 0.7rem; color: var(--neon-purple);">ПЕРЕСАДКА >>> УНИВЕРСИТЕТ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Доступ к базе — с QR-кодом и ссылкой -->
+  <div class="panel">
+    <div class="content">
+      <div style="text-align: right; font-size: 0.7rem; color: #555;">SECURE CONNECTION ESTABLISHED</div>
+      <div style="margin-top: auto; text-align: center;">
+        <div class="qr-placeholder">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=https%3A%2F%2Fzenitiks.github.io%2Fmed-uchrezhdeniya%2F" alt="QR: Учебные учреждения">
+        </div>
+        <h3 class="neon-text">ДОСТУП К БАЗЕ</h3>
+        <p style="font-size: 0.8rem;">Сканируй для загрузки координат учебных центров.</p>
+        <a href="https://zenitiks.github.io/med-uchrezhdeniya/" target="_blank" class="btn-scan">INITIATE SCAN</a>
+      </div>
+      <div style="margin-top: 30px; display: flex; justify-content: space-around; opacity: 0.6; flex-wrap: wrap; gap: 8px;">
+        <div style="border: 1px solid white; padding: 5px; font-size: 0.6rem; text-align: center;">БГМК<br>[APPROVED]</div>
+        <div style="border: 1px solid white; padding: 5px; font-size: 0.6rem; text-align: center;">МГМК<br>[APPROVED]</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
